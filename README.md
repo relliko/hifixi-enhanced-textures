@@ -9,48 +9,65 @@ game's own texture.
 
 ## What you need
 
-- **HiFi XI 0.67 or newer.** 0.66 does scenery only; 0.67 adds characters.
-- **About 7 GB of disk space** for the pack folder.
+- **[HiFi XI](https://github.com/relliko/hifixi/releases) 0.68 or newer.**
+- **About 17 GB of free disk space** while the pack is made. The finished pack is about 7 GB.
 - **A graphics card with 4 GB of memory or more.** A typical area takes 100 to 250 MB of it, a crowded city more. When the
   card is nearly full, HiFi XI skips the sharpest level of new textures and then hands the least recently seen characters
   back to the game's textures, so a smaller card still works, just less sharply.
 
 ## Make the pack on your own PC
 
-This repository is the tool that makes the pack, `hifixi-texpack.exe`. It reads your own game files, makes each texture
-bigger on your graphics card with the HDCube upscaling model (trained on GameCube and Wii textures, which are compressed
-the way FFXI's are), keeps every hand-painted texel's colour, compresses the result as BC7, and writes the pack folder
-HiFi XI reads. It never changes a game file and writes only into the pack folder.
+1. **Get the tool.** Download `hifixi-texpack-v0.3.zip` from the
+   [texpack-v0.3 release](https://github.com/relliko/hifixi-enhanced-textures/releases/tag/texpack-v0.3) and unzip the whole
+   zip anywhere, but not inside the game's folder.
+2. **Close the game** and double-click `hifixi-texpack.exe`. Windows may warn that it doesn't know the program, because it
+   isn't signed: **More info**, then **Run anyway**.
+3. Check that **Phoenix's folder** is right. It's the one with `bootloader`, `plugins` and `SquareEnix` in it, usually
+   `C:\Games\PhoenixXI`.
+4. Press **Make and set up**. The first time, it asks to download the upscaler (43 MB, from its authors' page on GitHub).
+5. When it says **Done**, start the game. The textures are on.
 
-1. **Get the tool.** Download `hifixi-texpack-v0.2.zip` from this repository's
-   [releases](https://github.com/relliko/hifixi-enhanced-textures/releases) and unzip it anywhere, but not inside the
-   game's folder. It holds the tool, `texconv.exe` (Microsoft's, for BC7) and the HDCube model. Run the commands below in
-   a command prompt in that folder.
-2. **Get the upscaler program** (once). It isn't included: the tool downloads Real-ESRGAN's own release from GitHub after
-   you say yes, checks its size and SHA-256, keeps only what it needs in `upscaler\`, and puts the HDCube model beside it:
+The whole game took 42 minutes on an RTX 4070 Ti; a slower graphics card takes longer. The bar shows how far it is and about
+how long is left.
 
-   ```
-   hifixi-texpack get-upscaler
-   ```
+- **Stopping:** press **Stop** or close the window. What's finished is kept, and **Continue** goes on from there.
+- **Starting the game meanwhile:** the tool waits, and goes on a minute after you close the game.
+- **When Phoenix updates the game:** run it again and press **Update**. It makes only what changed.
+- **If you have the ready-made pack from "Version 0.1":** delete `bootloader\hifixi-pack` first. Its textures would all be made
+  again, and the old ones would go on taking up space.
 
-3. **Close the game and make the pack.** Give it your game's folder: Phoenix's `SquareEnix\FINAL FANTASY XI`, not an old
-   retail install in Program Files (it refuses one it can't check):
+### What it does
 
-   ```
-   hifixi-texpack make --ffxi "C:\Games\PhoenixXI\SquareEnix\FINAL FANTASY XI" --out C:\Games\PhoenixXI\bootloader\hifixi-pack
-   ```
+It reads your own game files, makes each texture bigger on your graphics card with the HDCube upscaling model (trained on
+GameCube and Wii textures, which are compressed the way FFXI's are), keeps every hand-painted texel's colour, and compresses
+the result as BC7. Scenery is made at 2x, characters and other models at 4x. Then it adds **relief** to the scenery, so stones,
+bricks and bark catch the light by their own bumps.
 
-   Scenery is made at 2x, models at 4x. On an RTX 4070 Ti the whole game took 42 minutes; a slower graphics card takes
-   longer. For a quicker pack with the scenery only, add `--kind zone`. The pack is about 7 GB.
-   - It runs at low priority. If you start the game while it works, it stops and waits; it carries on by itself a
-     minute after you close the game.
-   - To stop it, press Ctrl+C or create a file named `stop` in the pack folder. Run the same command again and it
-     carries on where it stopped.
-   - `progress.txt` in the pack folder says how far it is; `texpack.log` there has everything it printed.
-4. Turn the pack on in game as in [Install a pack you already have](#install-a-pack-you-already-have) step 3.
+Setting up means:
 
-When Phoenix updates the game, run `make` again: it redoes only what changed. A pack made with v0.1 is remade the new way
-(HDCube, BC7) by running v0.2's `make` over it. For the old look, `--upscaler-model x4plus --colour bc2`.
+- the pack goes into `bootloader\hifixi-pack`, where HiFi XI looks for it;
+- the pack and its relief are turned on in HiFi XI's settings (`config\hifixi\settings.ini`);
+- if you have the old `hifi-textures` overlay, it's taken out of XIPivot's list (`config\pivot\pivot.ini`), because the pack
+  replaces it. Your other overlays stay as they are, and the overlay's files aren't deleted.
+
+Each settings file is copied beside itself (`.before-texpack-...`) before it's changed. No game file is ever changed. The pack
+isn't an XIPivot overlay, so there's nothing to add to XIPivot.
+
+### From the command line
+
+The window does the same as these, run in the tool's folder with the game closed (PowerShell needs `.\` in front, as here;
+Command Prompt takes it too):
+
+```
+.\hifixi-texpack get-upscaler
+.\hifixi-texpack make --ffxi "C:\Games\PhoenixXI\SquareEnix\FINAL FANTASY XI" --out C:\Games\PhoenixXI\bootloader\hifixi-pack
+.\hifixi-texpack heights --kind zone --ffxi "C:\Games\PhoenixXI\SquareEnix\FINAL FANTASY XI" --pack C:\Games\PhoenixXI\bootloader\hifixi-pack
+.\hifixi-texpack setup --ashita C:\Games\PhoenixXI
+```
+
+`make --kind zone` makes the scenery only, which is quicker. Ctrl+C stops it, and the same command goes on from there. The
+commands want 20 GB more free disk space than the window does; `--reserve-gb 2` asks for as little as the window.
+`progress.txt` in the pack folder says how far it is, and `texpack.log` has everything it said.
 
 ## Install a pack you already have
 
@@ -73,7 +90,7 @@ When Phoenix updates the game, run `make` again: it redoes only what changed. A 
    /hifi textures on
    ```
 
-   The section only appears when HiFi XI finds the folder. The setting is saved, so it stays on next time.
+   The setting is saved, so it stays on next time. If HiFi XI can't find the pack, the section says so.
 
 ## What you'll see
 
@@ -82,6 +99,8 @@ When Phoenix updates the game, run `make` again: it redoes only what changed. A 
   walls look soft for 2 to 4 seconds and then sharpen. That is the pack loading in the background, not a bug.
 - The menu's "Texture pack" section shows how much of the current area and of the characters around you comes from the pack,
   for example "This area: 27 of 29 scenery textures from the pack". A few textures are never in it; they stay as the game's.
+- **Relief:** stones, bricks and bark have bumps that catch the light, if the pack was made with relief (v0.3 always adds it).
+  **Depth from the texture pack (experimental)** in the menu makes cobbles and bricks stand out further; it's off until you tick it.
 - **Mog Houses** stay as the game draws them (HiFi XI doesn't draw those rooms itself), but characters in them still get
   the pack.
 - **Areas served by another XIPivot overlay** (for example the zitah-canopy overlay in The Sanctuary of Zi'Tah) keep that
@@ -100,7 +119,9 @@ When Phoenix updates the game, run `make` again: it redoes only what changed. A 
 
 ## If something is wrong
 
-- **No "Texture pack" section in the menu:** the folder isn't where HiFi XI looks. Check step 2 of Install, then
+- **The tool says it couldn't be finished:** the reason is in the window, and `bootloader\hifixi-pack\texpack.log` has the rest.
+  Pressing **Continue** goes on from there. If the upscaler failed, update your graphics driver first.
+- **The menu says "No texture pack yet":** the folder isn't where HiFi XI looks. Check step 2 of Install, then
   `/hifi textures reload`.
 - **"Texture pack can't be used: ..."** in the menu: the folder is damaged or incomplete, or a file is missing. Copy the whole
   folder again (with the game closed) and `/hifi textures reload`.

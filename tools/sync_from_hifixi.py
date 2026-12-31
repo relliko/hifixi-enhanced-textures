@@ -10,12 +10,13 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOTS = [
     'tools/texpack/texpack.cpp', 'tools/texpack/keys.cpp', 'tools/texpack/make.cpp', 'tools/texpack/fetch.cpp',
     'tools/texpack/upscale.cpp', 'tools/texpack/keeptexels.cpp', 'tools/texpack/image_io.cpp', 'tools/texpack/bc7.cpp',
+    'tools/texpack/heights.cpp', 'tools/texpack/setup.cpp', 'tools/texpack/gui.cpp', 'src/pack/bc4.cpp', 'src/pack/height.cpp',
     'src/pack/pack.cpp', 'src/pack/pack_write.cpp', 'src/pack/bc2.cpp', 'src/pack/hash.cpp', 'src/pack/validate.cpp',
     'src/bake/dat_core.cpp', 'src/bake/zonemesh.cpp', 'src/chars/tex.cpp', 'src/chars/os2.cpp',
     'tests/texpack_test.cpp', 'tests/fake_esrgan.cpp',
 ]
 EXTRA = ['tests/data/texmake_ref.bin', 'tests/texmake_oracle.py', 'tests/pack_oracle.py', 'docs/texture-pack/format.md',
-         'docs/texture-pack/upscaler.md']
+         'docs/texture-pack/upscaler.md', 'tools/texpack/hifixi-texpack.manifest']
 INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 
 

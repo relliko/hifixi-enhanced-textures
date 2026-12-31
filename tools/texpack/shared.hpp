@@ -92,6 +92,11 @@ namespace hifi::texpack
 		double batch_mtexels = 24.0, game_quiet_s = 60.0, game_poll_s = 3.0, stall_s = 900.0;
 		std::vector<std::wstring> game_names;
 		bool no_wait = false, rescan = false, keep_work = false;
+		// (M9) heights (heights.cpp) and make --heights: the height maps' resolution (height.hpp scale: half, full,
+		// game; half until Alex picks, open question 11); make carries them only with --heights (off until M9 is
+		// approved)
+		std::string height_scale = "half";
+		bool heights = false;
 		// make (M8): --upscaler-model (hdcube, x4plus), --colour (bc7, bc2), --texconv (texconv.exe; default <this
 		// tool's folder>\texconv.exe; missing: BC2, said), --texconv-args (measuring: more texconv options)
 		std::string upscaler_model = "hdcube", colour = "bc7";
@@ -208,10 +213,16 @@ namespace hifi::texpack
 	// Whether a soul test's errors pass the limits (verify reports such an entry; convert and make leave it out)
 	bool over_limits(const options &o, const soul_result &s);
 
+	// A record's levels as tight BC blocks (the copy layout's row padding taken out)
+	bool untile(const pk::record &r, const std::vector<uint8_t> &bytes, std::vector<std::vector<uint8_t>> &levels);
+
 	// ---- The other files' commands
 
 	int make(options &o);         // make.cpp
 	int get_upscaler(options &o); // fetch.cpp
+	int heights(options &o);      // heights.cpp
+	int set_up(options &o);       // setup.cpp
+	int gui(options &o);          // gui.cpp: the window
 	// (fetch.cpp) The HDCube model that ships beside the tool (<tool folder>\models-hdcube: realesrgan-hdcube-x4.param,
 	// .bin and PROVENANCE.txt) copied into an upscaler folder's models\, each file's SHA-256 checked first: get-upscaler
 	// does it after the download, make when the upscaler folder lacks it. false (why) when it isn't there or differs

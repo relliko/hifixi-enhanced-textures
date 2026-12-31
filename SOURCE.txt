@@ -1,2 +1,2 @@
 The files listed in tools\synced.txt are copied from HiFi XI (https://github.com/relliko/hifixi)
-at commit 315ab67b7c485aacf49e3fbacc44d130a80242f6 by tools\sync_from_hifixi.py. Change them there, then sync.
+at commit 48e76013864955612c413faaa03f20ce1f67e49f by tools\sync_from_hifixi.py. Change them there, then sync.
